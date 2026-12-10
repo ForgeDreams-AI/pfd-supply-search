@@ -1,7 +1,7 @@
 // Department settings and catalog. The warehouse replaces this file to publish changes.
 window.CONFIG={
  "deptName": "Phoenix Fire",
- "appTitle": "Supply Search",
+ "appTitle": "Supply Store",
  "subtitle": "Warehouse Catalog and Lost, Stolen & Damage (LSD)",
  "lsdLabel": "LSD",
  "lsdContacts": [
