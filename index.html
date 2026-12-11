@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Supply Store</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -303,8 +304,8 @@ body:not(.wh) .wh-only{display:none!important}
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div id="printout"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="data/catalog.js"></script>
-<script src="data/photos.js"></script>
+<script src="data/catalog.js?v=202612111323"></script>
+<script src="data/photos.js?v=202612111323"></script>
 <script>
 const LS={cat:"pss.catalog",cfg:"pss.config",cart:"pss.cart",who:"pss.who",saved:"pss.saved",from:"pss.from",mode:"pss.mode",hist:"pss.history",photos:"pss.photos"};
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
