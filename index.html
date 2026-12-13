@@ -330,8 +330,8 @@ body:not(.wh) .wh-only{display:none!important}
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div id="printout"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="data/catalog.js?v=20261213sap"></script>
-<script src="data/photos.js?v=20261213sap"></script>
+<script src="data/catalog.js?v=20261213sap2"></script>
+<script src="data/photos.js?v=20261213sap2"></script>
 <script>
 const LS={cat:"pss.catalog",cfg:"pss.config",cart:"pss.cart",who:"pss.who",saved:"pss.saved",from:"pss.from",mode:"pss.mode",hist:"pss.history",photos:"pss.photos",code:"pss.adminCode"};
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -431,7 +431,7 @@ function filtered(){
 function render(){
  const {list,words}=filtered();
  const nItems=list.reduce((a,f)=>a+f.items.length,0);
- $("#count").textContent=`${list.length} product${list.length===1?"":"s"} (${nItems} items)${st.sec?" in "+st.sec:""}${st.q?` for “${st.q}”`:""}`;
+ $("#count").textContent=`${list.length} product${list.length===1?"":"s"} (${nItems} item${nItems===1?"":"s"})${st.sec?" in "+st.sec:""}${st.q?` for “${st.q}”`:""}`;
  $("#grid").innerHTML=list.length?list.slice(0,st.limit).map(f=>card(f,words)).join("")
   :`<div class="empty" style="grid-column:1/-1">Nothing matches “${esc(st.q)}”. Try fewer words or part of a word.</div>`;
  $("#more").innerHTML=list.length>st.limit?`<button class="btn ghost" id="moreBtn">Show more (${list.length-st.limit} left)</button>`:"";
@@ -439,10 +439,13 @@ function render(){
  $("#presetSec").hidden=!!(st.q||st.sec)||!(CFG.presets||[]).length&&!WH;
  renderPresets();
 }
+const chipSmall=x=>`${esc(x.uom||x.inc||"")}${qtyOf(x.num)?` · <span class="incart">${qtyOf(x.num)} in cart</span>`:""}`;
 function refreshCard(num){
  const i=BY[num];if(!i)return;const f=FAMS.find(x=>x.key===famKeyOf(i));
  if(f)document.querySelectorAll(`[data-card="${CSS.escape(f.key)}"] .ctl`).forEach(el=>el.innerHTML=cardCtl(f));
- if($("#detail").classList.contains("open")&&$("#dBuy")&&$("#dBuy").dataset.num===num)$("#dBuy").innerHTML=buyCtl(i)}
+ if($("#detail").classList.contains("open")){
+  if($("#dBuy")&&$("#dBuy").dataset.num===num)$("#dBuy").innerHTML=buyCtl(i);
+  document.querySelectorAll(`.vchip[data-variant="${CSS.escape(num)}"] .vsmall`).forEach(el=>el.innerHTML=chipSmall(i))}}
 
 /* ---------- cart ---------- */
 function setQty(num,q){q=Math.max(0,q|0);const c=CART.find(x=>x.num===num);
@@ -487,7 +490,7 @@ function openDetail(num){const i0=BY[num];if(!i0)return;
  $("#dSec").textContent=f.section||"";
  const dupLabels={};f.items.forEach(x=>dupLabels[x.var]=(dupLabels[x.var]||0)+1);
  const varChips=f.items.length>1?`<div class="hint" style="margin-top:12px"><b>Choose an option</b> (${f.items.length})</div>
-  <div class="variants">${f.items.map(x=>`<button class="vchip" data-variant="${esc(x.num)}" aria-pressed="${x.num===i.num}">${esc(x.var||x.desc)}${dupLabels[x.var]>1?` <small>#${esc(x.num)}</small>`:""}<small>${esc(x.uom||x.inc||"")}${qtyOf(x.num)?` · <span class="incart">${qtyOf(x.num)} in cart</span>`:""}</small></button>`).join("")}</div>`:"";
+  <div class="variants">${f.items.map(x=>`<button class="vchip" data-variant="${esc(x.num)}" aria-pressed="${x.num===i.num}">${esc(x.var||x.desc)}${dupLabels[x.var]>1?` <small>#${esc(x.num)}</small>`:""}<small class="vsmall">${chipSmall(x)}</small></button>`).join("")}</div>`:"";
  $("#dBody").innerHTML=`<div class="detail"><div><div class="dimg">${pic(i)}</div>
   <div class="wh-only" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-photo="${esc(i.num)}">📷 ${photoOf(i)?"Change photo":"Add photo"}</button>${photoOf(i)&&!(i.img&&!LOCALPH[i.num]&&!PUBPH[i.num])?`<button class="btn sm ghost" data-unphoto="${esc(i.num)}">Remove photo</button>`:""}</div></div>
   <div><h3>${esc(f.name)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${flags(i)}</div>
