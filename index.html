@@ -165,6 +165,14 @@ body:not(.wh) .wh-only{display:none!important}
 /* category colors */
 .s-Medical{background:var(--med);color:var(--med-t)}.s-Station{background:var(--sta);color:var(--sta-t)}.s-Kitchen{background:var(--kit);color:var(--kit-t)}
 .s-Office{background:var(--off);color:var(--off-t)}.s-Lost{background:var(--lsd);color:var(--lsd-t)}.s-Snake{background:var(--snk);color:var(--snk-t)}.s-Coming{background:var(--soon);color:var(--soon-t)}
+.s-Uniform{background:var(--gold-soft);color:#8A6408}.s-Forms{background:var(--off);color:var(--off-t)}.s-Tools{background:var(--sta);color:var(--sta-t)}.s-PPE{background:var(--lsd);color:var(--lsd-t)}
+.b.uni{background:var(--gold);color:#1B1F24}
+.variants{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vchip{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;text-align:left}
+.vchip small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.vchip[aria-pressed="true"]{border-color:var(--cab);background:var(--cab-soft)}
+.vchip .incart{color:var(--sta-t);font-weight:700}
+.grphead{font:700 18px var(--display);margin:16px 0 4px}
 
 @media (max-width:760px){
  .topbar .in{flex-wrap:wrap;gap:8px 6px;padding:8px 12px}
@@ -289,7 +297,7 @@ body:not(.wh) .wh-only{display:none!important}
   <label class="field">Department name<input id="sDept"></label>
   <label class="field">Warehouse email (where orders go)<input id="sEmail" type="email" placeholder="warehouse@example.gov"></label>
   <label class="field">LSD approval contacts (comma separated)<input id="sContacts"></label>
-  <p class="hint">To replace the catalog, pick a CSV file (in Excel: File → Save As → CSV). The first row must name the columns: <b>Material #</b> and <b>Description</b> (required); Order increment, Price, Police report (yes/no), Section, Source, Notes, Photo URL (optional).</p>
+  <p class="hint">To replace the catalog, pick a CSV file (in Excel: File → Save As → CSV). The first row must name the columns: <b>Material #</b> and <b>Description</b> (required); Order increment, Price, Police report (yes/no), Section, Source, Notes, Photo URL, Family, Variant, Alias, UOM, Restricted (optional).</p>
   <label class="field">Catalog CSV<input id="sFile" type="file" accept=".csv,text/csv"></label>
   <div id="sMsg"></div>
   <div class="row2"><button class="btn red" id="sSave">Save</button><button class="btn ghost" data-close>Cancel</button></div>
@@ -304,8 +312,8 @@ body:not(.wh) .wh-only{display:none!important}
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div id="printout"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="data/catalog.js?v=20261213inv"></script>
-<script src="data/photos.js?v=20261213inv"></script>
+<script src="data/catalog.js?v=20261213grp"></script>
+<script src="data/photos.js?v=20261213grp"></script>
 <script>
 const LS={cat:"pss.catalog",cfg:"pss.config",cart:"pss.cart",who:"pss.who",saved:"pss.saved",from:"pss.from",mode:"pss.mode",hist:"pss.history",photos:"pss.photos"};
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -347,17 +355,27 @@ function nextAfterToday(s,rep){let n=s;const t=today();let g=0;while(n<=t&&g++<5
 const isDue=o=>o.repeat&&o.next&&o.next<=today();
 
 /* ---------- catalog and pictures ---------- */
-const CAT=[[/lost|lsd/,"Lost","🛡️"],[/snake/,"Snake","🐍"],[/coming/,"Coming","⏳"],[/medic|ems/,"Medical","🩺"],[/kitchen/,"Kitchen","🍳"],[/office/,"Office","📎"],[/station/,"Station","🧹"]];
+const CAT=[[/lost|lsd/,"Lost","🛡️"],[/snake/,"Snake","🐍"],[/coming/,"Coming","⏳"],[/uniform/,"Uniform","👕"],[/form/,"Forms","🧾"],[/tool/,"Tools","🔧"],[/ppe|clothing/,"PPE","🦺"],[/medic|ems/,"Medical","🩺"],[/kitchen/,"Kitchen","🍳"],[/office/,"Office","📎"],[/station/,"Station","🧹"]];
 function catOf(s){const n=String(s||"").toLowerCase();for(const [re,c,e] of CAT)if(re.test(n))return {c,e};
  return {c:["Station","Medical","Office","Kitchen"][Math.max(0,SECTIONS.indexOf(s))%4],e:"📦"}}
 const photoOf=i=>(i.num in LOCALPH?LOCALPH[i.num]:PUBPH[i.num])||i.img||"";
 function pic(i){const p=photoOf(i);if(p)return `<img src="${esc(p)}" alt="" loading="lazy">`;
  const k=catOf(i.section);return `<div class="ph s-${k.c}"><span class="e">${k.e}</span><span class="l">${esc((i.section||"").split(/[ ,]/)[0])}</span></div>`}
+let FAMS=[];
+const famKeyOf=i=>i.fam?("F|"+(i.restricted?1:0)+"|"+(isLsd(i)?1:0)+"|"+i.fam):("S|"+i.num);
 function prep(){
  for(const k in BY)delete BY[k];
- ITEMS.forEach(i=>{i.num=String(i.num??"").trim();i.hay=[i.num,i.desc,i.inc,i.section,i.src,i.notes].join(" ").toLowerCase();BY[i.num]=i});
+ ITEMS.forEach(i=>{i.num=String(i.num??"").trim();
+  i.hay=[i.num,i.desc,i.inc,i.section,i.src,i.notes,i.fam,i.var,i.alias,i.uom].join(" ").toLowerCase();BY[i.num]=i});
  const seen=[...new Set(ITEMS.map(i=>i.section).filter(Boolean))],pref=CFG.sections||[];
  SECTIONS=[...pref.filter(s=>seen.includes(s)),...seen.filter(s=>!pref.includes(s))];
+ const map=new Map();
+ for(const i of ITEMS){const k=famKeyOf(i);if(!map.has(k))map.set(k,{key:k,name:i.fam||i.desc,items:[],section:i.section});
+  map.get(k).items.push(i)}
+ FAMS=[...map.values()];
+ for(const f of FAMS){f.hay=f.items.map(i=>i.hay).join(" ");
+  f.photoItem=f.items.find(i=>photoOf(i))||f.items[0];
+  f.inCart=()=>f.items.reduce((a,i)=>a+qtyOf(i.num),0)}
  const t=[CFG.deptName,CFG.appTitle].filter(Boolean).join(" ");
  $("#title").innerHTML=esc(t)+(WH?'<span class="badge">Warehouse</span>':"");document.title=t+(WH?" — Warehouse":"");
  $("#subtitle").textContent=CFG.subtitle||"";
@@ -365,41 +383,52 @@ function prep(){
  renderCats();
 }
 function renderCats(){
- $("#cats").innerHTML=`<button class="chip" data-sec="" aria-pressed="${!st.sec}">All<span class="n">${ITEMS.length}</span></button>`
-  +SECTIONS.map(s=>`<button class="chip" data-sec="${esc(s)}" aria-pressed="${st.sec===s}">${catOf(s).e} ${esc(s)}<span class="n">${ITEMS.filter(i=>i.section===s).length}</span></button>`).join("")}
+ $("#cats").innerHTML=`<button class="chip" data-sec="" aria-pressed="${!st.sec}">All<span class="n">${FAMS.length}</span></button>`
+  +SECTIONS.map(s=>`<button class="chip" data-sec="${esc(s)}" aria-pressed="${st.sec===s}">${catOf(s).e} ${esc(s)}<span class="n">${FAMS.filter(f=>f.items.some(i=>i.section===s)).length}</span></button>`).join("")}
 function hl(text,words){const t=esc(text);if(!words.length)return t;
  const re=new RegExp("("+words.map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");return t.replace(re,"<mark>$1</mark>")}
 const qtyOf=n=>(CART.find(c=>c.num===n)||{}).qty||0;
-const flags=i=>(i.police?'<span class="b pr">⚠ Police report</span>':"")+(isLsd(i)?`<span class="b lsd">${esc(lsdName())}</span>`:"");
+const flags=i=>(i.police?'<span class="b pr">⚠ Police report</span>':"")+(isLsd(i)?`<span class="b lsd">${esc(lsdName())}</span>`:"")+(i.restricted?'<span class="b uni">👕 Uniform store</span>':"");
 function buyCtl(i){const q=qtyOf(i.num);
  return q?`<div class="step" role="group" aria-label="Quantity"><button data-dec="${esc(i.num)}" aria-label="One less">−</button><input type="number" min="0" value="${q}" data-set="${esc(i.num)}" aria-label="Quantity"><button data-inc="${esc(i.num)}" aria-label="One more">+</button></div>`
   :`<button class="addc" data-inc="${esc(i.num)}">Add to cart</button>`}
-function card(i,words){
- return `<article class="pc" data-card="${esc(i.num)}"><button class="pimg" data-open="${esc(i.num)}" aria-label="${esc(i.desc)}">${pic(i)}<span class="flag">${flags(i)}</span></button>
- <div class="pbody"><button class="pname" data-open="${esc(i.num)}">${hl(i.desc,words)}</button>
- <div class="pmeta"><span class="mono">#${hl(i.num,words)}</span>${i.inc?" · "+esc(i.inc):""}</div>
- <div class="pfoot">${i.price!=null?`<span class="price">${money(i.price)}</span>`:`<span class="price na">Price set by warehouse</span>`}<span class="ctl">${buyCtl(i)}</span></div></div></article>`}
+function cardCtl(f){
+ if(f.items.length===1)return buyCtl(f.items[0]);
+ const n=f.inCart();
+ return `<button class="addc" data-open="${esc(f.items[0].num)}">${n?`In cart (${n}) · Change`:"Choose option"}</button>`}
+const famPrice=f=>{const ps=f.items.map(i=>i.price).filter(x=>x!=null);return ps.length?Math.min(...ps):null};
+function card(f,words){
+ const i=f.photoItem,multi=f.items.length>1,fp=famPrice(f);
+ return `<article class="pc" data-card="${esc(f.key)}"><button class="pimg" data-open="${esc(i.num)}" aria-label="${esc(f.name)}">${pic(i)}<span class="flag">${flags(i)}</span></button>
+ <div class="pbody"><button class="pname" data-open="${esc(i.num)}">${hl(f.name,words)}</button>
+ <div class="pmeta">${multi?`${f.items.length} options · ${esc(f.section)}`:`<span class="mono">#${hl(i.num,words)}</span>${i.inc?" · "+esc(i.inc):""}`}</div>
+ <div class="pfoot">${fp!=null?`<span class="price">${multi&&f.items.some(x=>x.price!==fp)?"from ":""}${money(fp)}</span>`:`<span class="price na">Price set by warehouse</span>`}<span class="ctl">${cardCtl(f)}</span></div></div></article>`}
 function filtered(){
  const words=st.q.toLowerCase().split(/\s+/).filter(Boolean);
- let list=ITEMS.filter(i=>(!st.sec||i.section===st.sec)&&words.every(w=>i.hay.includes(w)));
- if(st.sort==="name")list=[...list].sort((a,b)=>a.desc.localeCompare(b.desc));
- else if(st.sort==="plo"||st.sort==="phi"){const d=st.sort==="plo"?1:-1;list=[...list].sort((a,b)=>(a.price==null)-(b.price==null)||((a.price||0)-(b.price||0))*d)}
- else if(!words.length&&!st.sec){const rank=i=>isLsd(i)?2:/coming/i.test(i.section||"")?1:0;list=[...list].sort((a,b)=>rank(a)-rank(b))}
- else if(words.length){const w0=words[0];const score=i=>(i.num===st.q.trim()?0:i.desc.toLowerCase().startsWith(w0)?1:i.desc.toLowerCase().includes(" "+w0)?2:3);list=[...list].sort((a,b)=>score(a)-score(b))}
+ let list=FAMS.filter(f=>(!st.sec||f.items.some(i=>i.section===st.sec))&&words.every(w=>f.hay.includes(w)));
+ if(st.sort==="name")list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+ else if(st.sort==="plo"||st.sort==="phi"){const d=st.sort==="plo"?1:-1;list=[...list].sort((a,b)=>(famPrice(a)==null)-(famPrice(b)==null)||((famPrice(a)||0)-(famPrice(b)||0))*d)}
+ else if(!words.length&&!st.sec){const rank=f=>isLsd(f.items[0])?2:/coming/i.test(f.section||"")?1:0;list=[...list].sort((a,b)=>rank(a)-rank(b))}
+ else if(words.length){const w0=words[0];const score=f=>(f.items.some(i=>i.num===st.q.trim())?0:f.name.toLowerCase().startsWith(w0)?1:f.name.toLowerCase().includes(" "+w0)?2:3);list=[...list].sort((a,b)=>score(a)-score(b))}
  return {list,words}}
 function render(){
  const {list,words}=filtered();
- $("#count").textContent=`${list.length} item${list.length===1?"":"s"}${st.sec?" in "+st.sec:""}${st.q?` for “${st.q}”`:""}`;
- $("#grid").innerHTML=list.length?list.slice(0,st.limit).map(i=>card(i,words)).join("")
+ const nItems=list.reduce((a,f)=>a+f.items.length,0);
+ $("#count").textContent=`${list.length} product${list.length===1?"":"s"} (${nItems} item${nItems===1?"":"s"})${st.sec?" in "+st.sec:""}${st.q?` for “${st.q}”`:""}`;
+ $("#grid").innerHTML=list.length?list.slice(0,st.limit).map(f=>card(f,words)).join("")
   :`<div class="empty" style="grid-column:1/-1">Nothing matches “${esc(st.q)}”. Try fewer words or part of a word.</div>`;
  $("#more").innerHTML=list.length>st.limit?`<button class="btn ghost" id="moreBtn">Show more (${list.length-st.limit} left)</button>`:"";
  $("#clr").hidden=!st.q;
  $("#presetSec").hidden=!!(st.q||st.sec)||!(CFG.presets||[]).length&&!WH;
  renderPresets();
 }
+const chipSmall=x=>`${[x.price!=null?money(x.price):"",x.uom||x.inc||""].filter(Boolean).join(" · ")}${qtyOf(x.num)?` · <span class="incart">${qtyOf(x.num)} in cart</span>`:""}`;
 function refreshCard(num){ // update just the buy buttons after a cart change
- document.querySelectorAll(`[data-card="${CSS.escape(num)}"] .ctl`).forEach(el=>el.innerHTML=buyCtl(BY[num]));
- if($("#detail").classList.contains("open")&&$("#dBuy")&&$("#dBuy").dataset.num===num)$("#dBuy").innerHTML=buyCtl(BY[num])}
+ const i=BY[num];if(!i)return;const f=FAMS.find(x=>x.key===famKeyOf(i));
+ if(f)document.querySelectorAll(`[data-card="${CSS.escape(f.key)}"] .ctl`).forEach(el=>el.innerHTML=cardCtl(f));
+ if($("#detail").classList.contains("open")){
+  if($("#dBuy")&&$("#dBuy").dataset.num===num)$("#dBuy").innerHTML=buyCtl(i);
+  document.querySelectorAll(`.vchip[data-variant="${CSS.escape(num)}"] .vsmall`).forEach(el=>el.innerHTML=chipSmall(i))}}
 
 /* ---------- cart ---------- */
 function setQty(num,q){q=Math.max(0,q|0);const c=CART.find(x=>x.num===num);
@@ -408,13 +437,14 @@ function setQty(num,q){q=Math.max(0,q|0);const c=CART.find(x=>x.num===num);
 function saveCart(){save(LS.cart,CART);save(LS.from,FROM);const n=CART.reduce((a,c)=>a+c.qty,0);$("#cartCnt").textContent=n||""}
 const lines=()=>CART.map(c=>({...BY[c.num],qty:c.qty})).filter(l=>l.num);
 const total=L=>L.reduce((a,l)=>a+(l.price||0)*l.qty,0);
+const lineName=l=>l.fam?`${l.fam}${l.var?" — "+l.var:""}`:l.desc;
 function warnings(L){const pr=L.filter(l=>l.police).length,ls=L.filter(isLsd).length,c=CFG.lsdContacts||[];
  return (pr?`<div class="alert">⚠ ${pr} item${pr>1?"s need":" needs"} a police report.</div>`:"")+(ls?`<div class="alert">${ls} ${esc(lsdName())} item${ls>1?"s":""}${c.length?": approval from "+esc(c.join(", ")):""}.</div>`:"")}
 function renderCart(){const L=lines();
  $("#cFrom").innerHTML=FROM&&L.length?`<div class="alert info">Loaded from <b>${esc(FROM.name)}</b>${FROM.kind==="saved"&&FROM.repeat?" · "+esc(REPEAT[FROM.repeat]):""}</div>`:"";
  $("#cAlert").innerHTML=warnings(L);
- $("#cItems").innerHTML=L.length?L.map(l=>`<div class="ci"><button class="th pimg" data-open="${esc(l.num)}" aria-label="${esc(l.desc)}">${pic(l)}</button><div>
-  <div class="d">${esc(l.desc)}</div><div class="s"><span class="mono">#${esc(l.num)}</span>${l.inc?" · "+esc(l.inc):""}${l.price!=null?" · "+money(l.price)+" each":""}</div>
+ $("#cItems").innerHTML=L.length?L.map(l=>`<div class="ci"><button class="th pimg" data-open="${esc(l.num)}" aria-label="${esc(lineName(l))}">${pic(l)}</button><div>
+  <div class="d">${esc(lineName(l))}</div><div class="s"><span class="mono">#${esc(l.num)}</span>${l.inc?" · "+esc(l.inc):l.uom?" · "+esc(l.uom):""}${l.price!=null?" · "+money(l.price)+" each":""}</div>
   <div class="r"><span class="ctl">${buyCtl(l)}</span><b>${l.price!=null?money(l.price*l.qty):""}</b></div>
   <button class="link" data-rm="${esc(l.num)}">Remove</button></div></div>`).join("")
   :`<div class="empty">🛒<br>Your cart is empty.<br>Tap <b>Add to cart</b> on any item, or load a ready-made order.</div>`;
@@ -432,14 +462,20 @@ function loadItems(items,from){
 
 /* ---------- product detail ---------- */
 function openDetail(num){const i=BY[num];if(!i)return;
- $("#dSec").textContent=i.section||"";
+ const f=FAMS.find(x=>x.key===famKeyOf(i))||{name:i.desc,items:[i],section:i.section};
+ $("#dSec").textContent=f.section||"";
+ const dupLabels={};f.items.forEach(x=>dupLabels[x.var]=(dupLabels[x.var]||0)+1);
+ const varChips=f.items.length>1?`<div class="hint" style="margin-top:12px"><b>Choose an option</b> (${f.items.length})</div>
+  <div class="variants">${f.items.map(x=>`<button class="vchip" data-variant="${esc(x.num)}" aria-pressed="${x.num===i.num}">${esc(x.var||x.desc)}${dupLabels[x.var]>1?` <small>#${esc(x.num)}</small>`:""}<small class="vsmall">${chipSmall(x)}</small></button>`).join("")}</div>`:"";
  $("#dBody").innerHTML=`<div class="detail"><div><div class="dimg">${pic(i)}</div>
   <div class="wh-only" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-photo="${esc(num)}">📷 ${photoOf(i)?"Change photo":"Add photo"}</button>${photoOf(i)&&!(i.img&&!LOCALPH[num]&&!PUBPH[num])?`<button class="btn sm ghost" data-unphoto="${esc(num)}">Remove photo</button>`:""}</div></div>
-  <div><h3>${esc(i.desc)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${flags(i)}</div>
+  <div><h3>${esc(f.name)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${flags(i)}</div>
+  ${varChips}
   <div style="margin-top:12px">${i.price!=null?`<span class="price" style="font-size:34px">${money(i.price)}</span>`:`<span class="price na">Price set by warehouse</span>`}</div>
   <div class="buy" id="dBuy" data-num="${esc(num)}">${buyCtl(i)}</div>
   <dl class="kv"><dt>Material #</dt><dd><button class="copy" data-copy="${esc(i.num)}">${esc(i.num)}</button> <span class="hint">tap to copy</span></dd>
-  <dt>Order increment</dt><dd>${esc(i.inc)||"—"}</dd><dt>Category</dt><dd>${esc(i.section)||"—"}</dd><dt>Source</dt><dd>${esc(i.src)||"—"}</dd>${i.notes?`<dt>Notes</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
+  ${i.var?`<dt>Option</dt><dd>${esc(i.var)}</dd>`:""}
+  <dt>Order increment</dt><dd>${esc(i.inc||i.uom)||"—"}</dd><dt>Category</dt><dd>${esc(i.section)||"—"}</dd><dt>Source</dt><dd>${esc(i.src)||"—"}</dd>${i.notes?`<dt>Notes</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
   ${i.police?'<div class="alert">⚠ A police report is required for this item.</div>':""}
   ${isLsd(i)&&(CFG.lsdContacts||[]).length?`<div class="alert">${esc(lsdName())} item: approval from ${esc(CFG.lsdContacts.join(", "))}.</div>`:""}</div></div>`;
  open("#detail")}
@@ -449,7 +485,7 @@ function openCheckout(){const L=lines();if(!L.length)return;const w=load(LS.who,
  $("#coForm").hidden=false;$("#coDone").hidden=true;$("#coTitle").textContent="Checkout";
  $("#oStation").value=w.station||"";$("#oName").value=w.name||"";$("#oPhone").value=w.phone||"";
  $("#coAlert").innerHTML=warnings(L);
- $("#coItems").innerHTML=L.map(l=>`<div class="sum"><span>${l.qty} × ${esc(l.desc)}</span><span>${l.price!=null?money(l.price*l.qty):""}</span></div>`).join("");
+ $("#coItems").innerHTML=L.map(l=>`<div class="sum"><span>${l.qty} × ${esc(lineName(l))} <span class="mono">#${esc(l.num)}</span></span><span>${l.price!=null?money(l.price*l.qty):""}</span></div>`).join("");
  $("#coTotal").textContent=money(total(L));
  const recurring=FROM&&FROM.kind==="saved"&&FROM.repeat;
  $("#coRepeat").checked=false;$("#coRepeat").disabled=!!recurring;$("#coRepeatBox").hidden=true;
@@ -475,7 +511,7 @@ function placeOrder(){
  const L=lines(),d=new Date();
  const o={id:uid(),no:"ST"+(station.replace(/\D/g,"")||"")+"-"+ymd(d).replace(/-/g,"").slice(2)+"-"+Math.random().toString(36).slice(2,5).toUpperCase(),
   station,name,phone:$("#oPhone").value.trim(),date:d.toLocaleDateString("en-US"),needBy:$("#oNeed").value,notes:$("#oNotes").value.trim(),fromName:FROM?FROM.name:"",
-  items:L.map(l=>({num:l.num,desc:l.desc,inc:l.inc,price:l.price,police:!!l.police,lsd:isLsd(l),qty:l.qty})),total:total(L)};
+  items:L.map(l=>({num:l.num,desc:lineName(l),inc:l.inc,price:l.price,police:!!l.police,lsd:isLsd(l),qty:l.qty})),total:total(L)};
  HIST.unshift(o);HIST=HIST.slice(0,100);save(LS.hist,HIST);
  let note="";
  if(FROM&&FROM.kind==="saved"){const s=SAVED.find(x=>x.id===FROM.id);if(s&&s.repeat&&isDue(s)){s.next=nextAfterToday(s.next,s.repeat);note=`Next “${s.name}” is due ${niceDate(s.next)}.`}}
@@ -547,7 +583,8 @@ function parseCSV(text){const rows=[];let r=[],f="",q=false;text=text.replace(/^
   else f+=c}
  if(f||r.length){r.push(f);rows.push(r)}
  return rows.filter(x=>x.some(v=>v.trim()))}
-const COLS={num:/^(material|mat|item|part|stock|sku)\s*(#|no\.?|num|number)?$/i,desc:/^(item\s*)?(description|desc|name)$/i,img:/photo|image|picture|img/i,inc:/increment|uom|unit of|pack/i,
+const COLS={num:/^(material|mat|item|part|stock|sku)\s*(#|no\.?|num|number)?$/i,desc:/^(item\s*)?(description|desc|name)$/i,img:/photo|image|picture|img/i,
+ inc:/increment|pack/i,uom:/^uom$|unit of measure/i,fam:/family/i,var:/variant|option/i,alias:/alias/i,restricted:/restricted|uniform/i,
  price:/price|cost/i,police:/police/i,section:/section|category|group/i,src:/source|catalog/i,notes:/note|comment/i};
 function toItems(rows){if(!rows.length)throw new Error("The file is empty.");
  const head=rows[0].map(h=>h.trim()),map={},used=new Set();
@@ -555,7 +592,7 @@ function toItems(rows){if(!rows.length)throw new Error("The file is empty.");
  if(map.num==null||map.desc==null)throw new Error("Could not find the Material # and Description columns. Columns found: "+head.join(", "));
  const g=(r,k)=>map[k]==null?"":String(r[map[k]]??"").trim();
  const out=rows.slice(1).map(r=>{const p=g(r,"price").replace(/[$,\s]/g,""),im=g(r,"img");
-  return {num:g(r,"num"),desc:g(r,"desc"),inc:g(r,"inc"),price:p&&!isNaN(+p)?+p:null,police:/^(y|yes|true|x|1|required)$/i.test(g(r,"police")),
+  return {num:g(r,"num"),desc:g(r,"desc"),inc:g(r,"inc"),uom:g(r,"uom"),fam:g(r,"fam"),var:g(r,"var"),alias:g(r,"alias"),restricted:/^(y|yes|true|x|1|required)$/i.test(g(r,"restricted")),price:p&&!isNaN(+p)?+p:null,police:/^(y|yes|true|x|1|required)$/i.test(g(r,"police")),
    section:g(r,"section"),src:g(r,"src")||"Catalog",notes:g(r,"notes"),...(/^https:\/\//i.test(im)?{img:im}:{})}}).filter(i=>i.num&&i.desc);
  if(!out.length)throw new Error("No rows with both a Material # and a Description.");
  return out}
@@ -601,10 +638,11 @@ $("#prSave").onclick=()=>{if(!CART.length)return;const name=$("#prName").value.t
  $("#prName").value="";$("#prNote").value="";$("#presetBox").open=false;toast("Saved. Publish catalog.js so stations see it")};
 document.addEventListener("input",e=>{const n=e.target.dataset.set;if(n!=null&&e.target.value!=="")setQty(n,parseInt(e.target.value)||0)});
 document.addEventListener("click",e=>{
- const b=e.target.closest("[data-close],[data-open],[data-inc],[data-dec],[data-rm],[data-copy],[data-sload],[data-sskip],[data-sdel],[data-pload],[data-pdel],[data-hre],[data-hprint],[data-hemail],[data-hcopy],[data-hcsv],[data-photo],[data-unphoto],#moreBtn");
+ const b=e.target.closest("[data-close],[data-open],[data-variant],[data-inc],[data-dec],[data-rm],[data-copy],[data-sload],[data-sskip],[data-sdel],[data-pload],[data-pdel],[data-hre],[data-hprint],[data-hemail],[data-hcopy],[data-hcsv],[data-photo],[data-unphoto],#moreBtn");
  if(!b)return;const d=b.dataset,H=id=>HIST.find(o=>o.id===id);
  if(b.id==="moreBtn"){st.limit+=48;render();return}
  if("close" in d){closeTop();return}
+ if(d.variant){openDetail(d.variant);return}
  if(d.open){openDetail(d.open);return}
  if(d.inc){const was=qtyOf(d.inc);setQty(d.inc,was+1);if(!was)toast("Added to cart");return}
  if(d.dec){setQty(d.dec,qtyOf(d.dec)-1);return}
