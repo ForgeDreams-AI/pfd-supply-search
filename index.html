@@ -165,6 +165,17 @@ body:not(.wh) .wh-only{display:none!important}
 /* category colors */
 .s-Medical{background:var(--med);color:var(--med-t)}.s-Station{background:var(--sta);color:var(--sta-t)}.s-Kitchen{background:var(--kit);color:var(--kit-t)}
 .s-Office{background:var(--off);color:var(--off-t)}.s-Lost{background:var(--lsd);color:var(--lsd-t)}.s-Snake{background:var(--snk);color:var(--snk-t)}.s-Coming{background:var(--soon);color:var(--soon-t)}
+.s-Uniform{background:var(--gold-soft);color:#8A6408}.s-Forms{background:var(--off);color:var(--off-t)}.s-Tools{background:var(--sta);color:var(--sta-t)}.s-PPE{background:var(--lsd);color:var(--lsd-t)}
+.b.uni{background:var(--gold);color:#1B1F24}
+.variants{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vchip{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;text-align:left}
+.vchip small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.vchip[aria-pressed="true"]{border-color:var(--cab);background:var(--cab-soft)}
+.vchip .incart{color:var(--sta-t);font-weight:700}
+.grphead{font:700 18px var(--display);margin:16px 0 4px}
+.admrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.admrow .d{font-weight:600;font-size:14.5px;line-height:1.25}
+.admrow .s{font-size:12.5px;color:var(--muted)}
 
 @media (max-width:760px){
  .topbar .in{flex-wrap:wrap;gap:8px 6px;padding:8px 12px}
@@ -199,7 +210,7 @@ body:not(.wh) .wh-only{display:none!important}
  <button class="brand" id="home"><span id="title">Supply Store</span><small id="subtitle"></small></button>
  <div class="search"><span class="ic">🔍</span><input id="q" type="search" autocomplete="off" placeholder="Search supplies or material #" aria-label="Search"><button class="clear" id="clr" aria-label="Clear search" hidden>×</button></div>
  <div class="tbtns">
-  <button class="tbtn wh-only" id="setupBtn"><span class="i">⚙️</span><span class="lb">Settings</span></button>
+  <button class="tbtn" id="setupBtn"><span class="i">🔐</span><span class="lb">Admin</span></button>
   <button class="tbtn" id="ordersBtn"><span class="i">📋</span><span class="lb">My orders</span><span class="cnt" id="dueCnt"></span></button>
   <button class="tbtn" id="cartBtn"><span class="i">🛒</span><span class="lb">Cart</span><span class="cnt" id="cartCnt"></span></button>
  </div>
@@ -213,7 +224,7 @@ body:not(.wh) .wh-only{display:none!important}
   <div class="presets" id="presets"></div>
  </section>
  <div class="toolbar"><div class="count" id="count"></div>
-  <label class="hint">Sort <select id="sort"><option value="">Best match</option><option value="name">Name A–Z</option><option value="plo">Price: low to high</option><option value="phi">Price: high to low</option></select></label></div>
+  <label class="hint">Sort <select id="sort"><option value="">Best match</option><option value="name">Name A–Z</option><option value="sec">Section</option></select></label></div>
  <div class="grid" id="grid"></div>
  <div class="more" id="more"></div>
 </main>
@@ -246,9 +257,8 @@ body:not(.wh) .wh-only{display:none!important}
   </details>
  </div>
  <div class="dfoot">
-  <div class="sum"><span id="cCount">0 items</span><span></span></div>
-  <div class="sum big"><span>Estimated total</span><span id="cTotal">$0.00</span></div>
-  <div class="hint" id="cNoPrice"></div>
+  <div class="sum big"><span id="cCount">0 items</span><span id="cLines"></span></div>
+  <div class="hint">Orders go to Plant 1100 (Central Stores) as a warehouse reservation.</div>
   <button class="btn red big" id="checkoutBtn">Checkout</button>
   <button class="link" id="cClear">Empty cart</button>
  </div>
@@ -259,11 +269,13 @@ body:not(.wh) .wh-only{display:none!important}
  <div class="mhead"><h2 id="coTitle">Checkout</h2><button class="x" data-close aria-label="Close">×</button></div>
  <div class="mbody" id="coForm">
   <div class="row2"><label class="field">Station / unit *<input id="oStation" placeholder="e.g. Station 9"></label><label class="field">Requested by *<input id="oName" placeholder="Name"></label></div>
-  <div class="row2"><label class="field">Needed by<input id="oNeed" type="date"></label><label class="field">Phone or radio (optional)<input id="oPhone"></label></div>
+  <div class="row2"><label class="field">Recipient / ship-to code (3 digits)<input id="oRecip" inputmode="numeric" maxlength="3" placeholder="e.g. 013"></label><label class="field">Phone or radio (optional)<input id="oPhone"></label></div>
+  <div class="row2"><label class="field">Needed by<input id="oNeed" type="date"></label><label class="field">Plant / movement<input value="1100 Central Stores · 201" disabled></label></div>
   <label class="field">Notes for the warehouse<textarea id="oNotes" rows="2"></textarea></label>
   <div id="coAlert"></div>
   <div class="box"><div style="font-weight:700;margin-bottom:6px">Order summary</div><div id="coItems"></div>
-   <div class="sum big"><span>Estimated total</span><span id="coTotal"></span></div></div>
+   <div class="sum big"><span id="coCount"></span><span></span></div></div>
+  <div class="row3" style="margin-top:12px"><button class="btn sm" id="coCopy">Copy order</button><button class="btn sm" id="coCsv">CSV</button><button class="btn sm" id="coPrint">Print form</button></div>
   <label class="box" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="coRepeat" style="margin-top:4px">
    <span><b>Make this a recurring order</b><br><span class="hint">We'll remind you when it's due, with the cart already filled.</span></span></label>
   <div id="coRepeatBox" hidden class="row2" style="margin-top:10px"><label class="field">Name<input id="coRName"></label>
@@ -282,19 +294,33 @@ body:not(.wh) .wh-only{display:none!important}
  <div class="dbody" id="histList" hidden></div>
 </aside>
 
-<!-- warehouse settings -->
-<div class="modal narrow" id="setup" role="dialog" aria-modal="true" aria-label="Warehouse settings">
- <div class="mhead"><h2>Warehouse settings</h2><button class="x" data-close aria-label="Close">×</button></div>
- <div class="mbody">
+<!-- admin / back end -->
+<div class="modal" id="setup" role="dialog" aria-modal="true" aria-label="Admin">
+ <div class="mhead"><h2>Admin</h2><button class="x" data-close aria-label="Close">×</button></div>
+ <div class="mbody" id="admLock">
+  <p class="hint">The back end is where the catalog, prices, and settings are edited. Prices never show on the store front.</p>
+  <label class="field">Passcode<input id="admCode" type="password" inputmode="numeric" autocomplete="off"></label>
+  <div id="admLockMsg"></div>
+  <button class="btn red big" id="admUnlock">Unlock admin</button>
+ </div>
+ <div class="mbody" id="admBody" hidden>
+  <div class="h2"><span>Catalog editor</span><small id="admCount"></small></div>
+  <div class="row2"><label class="field">Find item<input id="admQ" type="search" placeholder="Search description or material #"></label>
+  <label class="field">&nbsp;<button class="btn gold" id="admAdd">+ Add new item</button></label></div>
+  <div id="admList"></div>
+  <div id="admEdit"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <div class="h2"><span>Settings</span></div>
   <label class="field">Department name<input id="sDept"></label>
   <label class="field">Warehouse email (where orders go)<input id="sEmail" type="email" placeholder="warehouse@example.gov"></label>
   <label class="field">LSD approval contacts (comma separated)<input id="sContacts"></label>
-  <p class="hint">To replace the catalog, pick a CSV file (in Excel: File → Save As → CSV). The first row must name the columns: <b>Material #</b> and <b>Description</b> (required); Order increment, Price, Police report (yes/no), Section, Source, Notes, Photo URL (optional).</p>
-  <label class="field">Catalog CSV<input id="sFile" type="file" accept=".csv,text/csv"></label>
+  <label class="field">Admin passcode<input id="sCode" type="text" autocomplete="off"></label>
+  <p class="hint">Replace the catalog from a file: CSV (Material # and Description required; UOM, GL Account, Cost Center, Section, Family, Variant, Restricted, Price, Cost, Notes optional) or a published <code>catalog.js</code>.</p>
+  <label class="field">Catalog file (CSV or catalog.js)<input id="sFile" type="file" accept=".csv,text/csv,.js,text/javascript"></label>
   <div id="sMsg"></div>
-  <div class="row2"><button class="btn red" id="sSave">Save</button><button class="btn ghost" data-close>Cancel</button></div>
+  <div class="row2"><button class="btn red" id="sSave">Save settings</button><button class="btn ghost" data-close>Close</button></div>
   <div class="box"><b>Publish to every station</b>
-   <p class="hint">Changes you make here (settings, catalog, photos, ready-made orders) show on this device only until you publish. Download both files and replace them in the site's <code>data</code> folder.</p>
+   <p class="hint">Edits here show on this device only until you publish. Download both files and replace them in the site's <code>data</code> folder.</p>
    <div class="row2"><button class="btn" id="sPub">Download catalog.js</button><button class="btn" id="sPubPh">Download photos.js</button></div>
    <p class="hint" id="sPhInfo"></p>
    <button class="link" id="sReset">Undo all my unpublished changes</button></div>
@@ -304,16 +330,16 @@ body:not(.wh) .wh-only{display:none!important}
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div id="printout"></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="data/catalog.js?v=20261213inv"></script>
-<script src="data/photos.js?v=20261213inv"></script>
+<script src="data/catalog.js?v=20261213sap"></script>
+<script src="data/photos.js?v=20261213sap"></script>
 <script>
-const LS={cat:"pss.catalog",cfg:"pss.config",cart:"pss.cart",who:"pss.who",saved:"pss.saved",from:"pss.from",mode:"pss.mode",hist:"pss.history",photos:"pss.photos"};
+const LS={cat:"pss.catalog",cfg:"pss.config",cart:"pss.cart",who:"pss.who",saved:"pss.saved",from:"pss.from",mode:"pss.mode",hist:"pss.history",photos:"pss.photos",code:"pss.adminCode"};
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("This device is out of storage space");return false}};
 const params=new URLSearchParams(location.search);
 if(params.has("warehouse"))save(LS.mode,"wh");
 if(params.has("station"))localStorage.removeItem(LS.mode);
-const WH=load(LS.mode,"")==="wh";
+let WH=load(LS.mode,"")==="wh"||sessionStorage.getItem("pss.admin")==="1";
 document.body.classList.toggle("wh",WH);
 let CFG=Object.assign({deptName:"",appTitle:"Supply Store",subtitle:"",lsdLabel:"LSD",lsdContacts:[],sections:[],warehouseEmail:"",presets:[]},window.CONFIG||{},load(LS.cfg,{}));
 let ITEMS=load(LS.cat,null)||window.CATALOG||[];
@@ -321,7 +347,7 @@ let CART=load(LS.cart,[]);          // [{num,qty}]
 let SAVED=load(LS.saved,[]);        // [{id,name,repeat,next,items}]
 let HIST=load(LS.hist,[]);          // past orders
 let FROM=load(LS.from,null);        // where the cart was loaded from
-let LOCALPH=WH?load(LS.photos,{}):{};
+let LOCALPH=load(LS.photos,{});
 const PUBPH=window.PHOTOS||{};
 let SECTIONS=[];
 const BY={};
@@ -347,59 +373,76 @@ function nextAfterToday(s,rep){let n=s;const t=today();let g=0;while(n<=t&&g++<5
 const isDue=o=>o.repeat&&o.next&&o.next<=today();
 
 /* ---------- catalog and pictures ---------- */
-const CAT=[[/lost|lsd/,"Lost","🛡️"],[/snake/,"Snake","🐍"],[/coming/,"Coming","⏳"],[/medic|ems/,"Medical","🩺"],[/kitchen/,"Kitchen","🍳"],[/office/,"Office","📎"],[/station/,"Station","🧹"]];
+const CAT=[[/lost|lsd/,"Lost","🛡️"],[/snake/,"Snake","🐍"],[/coming/,"Coming","⏳"],[/uniform/,"Uniform","👕"],[/form/,"Forms","🧾"],[/tool/,"Tools","🔧"],[/ppe|clothing/,"PPE","🦺"],[/medic|ems/,"Medical","🩺"],[/kitchen/,"Kitchen","🍳"],[/office/,"Office","📎"],[/station/,"Station","🧹"]];
 function catOf(s){const n=String(s||"").toLowerCase();for(const [re,c,e] of CAT)if(re.test(n))return {c,e};
  return {c:["Station","Medical","Office","Kitchen"][Math.max(0,SECTIONS.indexOf(s))%4],e:"📦"}}
 const photoOf=i=>(i.num in LOCALPH?LOCALPH[i.num]:PUBPH[i.num])||i.img||"";
 function pic(i){const p=photoOf(i);if(p)return `<img src="${esc(p)}" alt="" loading="lazy">`;
  const k=catOf(i.section);return `<div class="ph s-${k.c}"><span class="e">${k.e}</span><span class="l">${esc((i.section||"").split(/[ ,]/)[0])}</span></div>`}
+let FAMS=[];
+const famKeyOf=i=>i.fam?("F|"+(i.restricted?1:0)+"|"+(isLsd(i)?1:0)+"|"+i.fam):("S|"+i.num);
 function prep(){
  for(const k in BY)delete BY[k];
- ITEMS.forEach(i=>{i.num=String(i.num??"").trim();i.hay=[i.num,i.desc,i.inc,i.section,i.src,i.notes].join(" ").toLowerCase();BY[i.num]=i});
+ ITEMS.forEach(i=>{i.num=String(i.num??"").trim();
+  i.hay=[i.num,i.desc,i.inc,i.section,i.src,i.notes,i.fam,i.var,i.alias,i.uom,i.gl,i.cc].join(" ").toLowerCase();BY[i.num]=i});
  const seen=[...new Set(ITEMS.map(i=>i.section).filter(Boolean))],pref=CFG.sections||[];
  SECTIONS=[...pref.filter(s=>seen.includes(s)),...seen.filter(s=>!pref.includes(s))];
+ const map=new Map();
+ for(const i of ITEMS){const k=famKeyOf(i);if(!map.has(k))map.set(k,{key:k,name:i.fam||i.desc,items:[],section:i.section});
+  map.get(k).items.push(i)}
+ FAMS=[...map.values()];
+ for(const f of FAMS){f.hay=f.items.map(i=>i.hay).join(" ");
+  f.photoItem=f.items.find(i=>photoOf(i))||f.items[0];
+  f.inCart=()=>f.items.reduce((a,i)=>a+qtyOf(i.num),0)}
  const t=[CFG.deptName,CFG.appTitle].filter(Boolean).join(" ");
- $("#title").innerHTML=esc(t)+(WH?'<span class="badge">Warehouse</span>':"");document.title=t+(WH?" — Warehouse":"");
+ $("#title").innerHTML=esc(t)+(WH?'<span class="badge">Admin</span>':"");document.title=t+(WH?" — Admin":"");
  $("#subtitle").textContent=CFG.subtitle||"";
  CART=CART.filter(c=>BY[c.num]);
  renderCats();
 }
 function renderCats(){
- $("#cats").innerHTML=`<button class="chip" data-sec="" aria-pressed="${!st.sec}">All<span class="n">${ITEMS.length}</span></button>`
-  +SECTIONS.map(s=>`<button class="chip" data-sec="${esc(s)}" aria-pressed="${st.sec===s}">${catOf(s).e} ${esc(s)}<span class="n">${ITEMS.filter(i=>i.section===s).length}</span></button>`).join("")}
+ $("#cats").innerHTML=`<button class="chip" data-sec="" aria-pressed="${!st.sec}">All<span class="n">${FAMS.length}</span></button>`
+  +SECTIONS.map(s=>`<button class="chip" data-sec="${esc(s)}" aria-pressed="${st.sec===s}">${catOf(s).e} ${esc(s)}<span class="n">${FAMS.filter(f=>f.items.some(i=>i.section===s)).length}</span></button>`).join("")}
 function hl(text,words){const t=esc(text);if(!words.length)return t;
  const re=new RegExp("("+words.map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");return t.replace(re,"<mark>$1</mark>")}
 const qtyOf=n=>(CART.find(c=>c.num===n)||{}).qty||0;
-const flags=i=>(i.police?'<span class="b pr">⚠ Police report</span>':"")+(isLsd(i)?`<span class="b lsd">${esc(lsdName())}</span>`:"");
+const flags=i=>(i.police?'<span class="b pr">⚠ Police report</span>':"")+(isLsd(i)?`<span class="b lsd">${esc(lsdName())}</span>`:"")+(i.restricted?'<span class="b uni">👕 Uniform store</span>':"");
 function buyCtl(i){const q=qtyOf(i.num);
  return q?`<div class="step" role="group" aria-label="Quantity"><button data-dec="${esc(i.num)}" aria-label="One less">−</button><input type="number" min="0" value="${q}" data-set="${esc(i.num)}" aria-label="Quantity"><button data-inc="${esc(i.num)}" aria-label="One more">+</button></div>`
   :`<button class="addc" data-inc="${esc(i.num)}">Add to cart</button>`}
-function card(i,words){
- return `<article class="pc" data-card="${esc(i.num)}"><button class="pimg" data-open="${esc(i.num)}" aria-label="${esc(i.desc)}">${pic(i)}<span class="flag">${flags(i)}</span></button>
- <div class="pbody"><button class="pname" data-open="${esc(i.num)}">${hl(i.desc,words)}</button>
- <div class="pmeta"><span class="mono">#${hl(i.num,words)}</span>${i.inc?" · "+esc(i.inc):""}</div>
- <div class="pfoot">${i.price!=null?`<span class="price">${money(i.price)}</span>`:`<span class="price na">Price set by warehouse</span>`}<span class="ctl">${buyCtl(i)}</span></div></div></article>`}
+function cardCtl(f){
+ if(f.items.length===1)return buyCtl(f.items[0]);
+ const n=f.inCart();
+ return `<button class="addc" data-open="${esc(f.items[0].num)}">${n?`In cart (${n}) · Change`:"Choose option"}</button>`}
+function card(f,words){
+ const i=f.photoItem,multi=f.items.length>1;
+ return `<article class="pc" data-card="${esc(f.key)}"><button class="pimg" data-open="${esc(i.num)}" aria-label="${esc(f.name)}">${pic(i)}<span class="flag">${flags(i)}</span></button>
+ <div class="pbody"><button class="pname" data-open="${esc(i.num)}">${hl(f.name,words)}</button>
+ <div class="pmeta">${multi?`${f.items.length} options · ${esc(f.section)}`:`<span class="mono">#${hl(i.num,words)}</span>${i.inc?" · "+esc(i.inc):""}`}</div>
+ <div class="pfoot"><span class="hint">${multi?"Pick a size / option":esc(i.section||"")}</span><span class="ctl">${cardCtl(f)}</span></div></div></article>`}
 function filtered(){
  const words=st.q.toLowerCase().split(/\s+/).filter(Boolean);
- let list=ITEMS.filter(i=>(!st.sec||i.section===st.sec)&&words.every(w=>i.hay.includes(w)));
- if(st.sort==="name")list=[...list].sort((a,b)=>a.desc.localeCompare(b.desc));
- else if(st.sort==="plo"||st.sort==="phi"){const d=st.sort==="plo"?1:-1;list=[...list].sort((a,b)=>(a.price==null)-(b.price==null)||((a.price||0)-(b.price||0))*d)}
- else if(!words.length&&!st.sec){const rank=i=>isLsd(i)?2:/coming/i.test(i.section||"")?1:0;list=[...list].sort((a,b)=>rank(a)-rank(b))}
- else if(words.length){const w0=words[0];const score=i=>(i.num===st.q.trim()?0:i.desc.toLowerCase().startsWith(w0)?1:i.desc.toLowerCase().includes(" "+w0)?2:3);list=[...list].sort((a,b)=>score(a)-score(b))}
+ let list=FAMS.filter(f=>(!st.sec||f.items.some(i=>i.section===st.sec))&&words.every(w=>f.hay.includes(w)));
+ if(st.sort==="name")list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+ else if(st.sort==="sec")list=[...list].sort((a,b)=>a.section.localeCompare(b.section)||a.name.localeCompare(b.name));
+ else if(!words.length&&!st.sec){const rank=f=>isLsd(f.items[0])?2:/coming/i.test(f.section||"")?1:0;list=[...list].sort((a,b)=>rank(a)-rank(b))}
+ else if(words.length){const w0=words[0];const score=f=>(f.items.some(i=>i.num===st.q.trim())?0:f.name.toLowerCase().startsWith(w0)?1:f.name.toLowerCase().includes(" "+w0)?2:3);list=[...list].sort((a,b)=>score(a)-score(b))}
  return {list,words}}
 function render(){
  const {list,words}=filtered();
- $("#count").textContent=`${list.length} item${list.length===1?"":"s"}${st.sec?" in "+st.sec:""}${st.q?` for “${st.q}”`:""}`;
- $("#grid").innerHTML=list.length?list.slice(0,st.limit).map(i=>card(i,words)).join("")
+ const nItems=list.reduce((a,f)=>a+f.items.length,0);
+ $("#count").textContent=`${list.length} product${list.length===1?"":"s"} (${nItems} items)${st.sec?" in "+st.sec:""}${st.q?` for “${st.q}”`:""}`;
+ $("#grid").innerHTML=list.length?list.slice(0,st.limit).map(f=>card(f,words)).join("")
   :`<div class="empty" style="grid-column:1/-1">Nothing matches “${esc(st.q)}”. Try fewer words or part of a word.</div>`;
  $("#more").innerHTML=list.length>st.limit?`<button class="btn ghost" id="moreBtn">Show more (${list.length-st.limit} left)</button>`:"";
  $("#clr").hidden=!st.q;
  $("#presetSec").hidden=!!(st.q||st.sec)||!(CFG.presets||[]).length&&!WH;
  renderPresets();
 }
-function refreshCard(num){ // update just the buy buttons after a cart change
- document.querySelectorAll(`[data-card="${CSS.escape(num)}"] .ctl`).forEach(el=>el.innerHTML=buyCtl(BY[num]));
- if($("#detail").classList.contains("open")&&$("#dBuy")&&$("#dBuy").dataset.num===num)$("#dBuy").innerHTML=buyCtl(BY[num])}
+function refreshCard(num){
+ const i=BY[num];if(!i)return;const f=FAMS.find(x=>x.key===famKeyOf(i));
+ if(f)document.querySelectorAll(`[data-card="${CSS.escape(f.key)}"] .ctl`).forEach(el=>el.innerHTML=cardCtl(f));
+ if($("#detail").classList.contains("open")&&$("#dBuy")&&$("#dBuy").dataset.num===num)$("#dBuy").innerHTML=buyCtl(i)}
 
 /* ---------- cart ---------- */
 function setQty(num,q){q=Math.max(0,q|0);const c=CART.find(x=>x.num===num);
@@ -407,20 +450,27 @@ function setQty(num,q){q=Math.max(0,q|0);const c=CART.find(x=>x.num===num);
  if(!CART.length)FROM=null;saveCart();refreshCard(num);if($("#cart").classList.contains("open"))renderCart()}
 function saveCart(){save(LS.cart,CART);save(LS.from,FROM);const n=CART.reduce((a,c)=>a+c.qty,0);$("#cartCnt").textContent=n||""}
 const lines=()=>CART.map(c=>({...BY[c.num],qty:c.qty})).filter(l=>l.num);
-const total=L=>L.reduce((a,l)=>a+(l.price||0)*l.qty,0);
-function warnings(L){const pr=L.filter(l=>l.police).length,ls=L.filter(isLsd).length,c=CFG.lsdContacts||[];
- return (pr?`<div class="alert">⚠ ${pr} item${pr>1?"s need":" needs"} a police report.</div>`:"")+(ls?`<div class="alert">${ls} ${esc(lsdName())} item${ls>1?"s":""}${c.length?": approval from "+esc(c.join(", ")):""}.</div>`:"")}
+const lineName=l=>l.fam?`${l.fam}${l.var?" — "+l.var:""}`:l.desc;
+function warnings(L){const pr=L.filter(l=>l.police).length,ls=L.filter(isLsd).length,un=L.filter(l=>l.restricted).length,c=CFG.lsdContacts||[];
+ return (pr?`<div class="alert">⚠ ${pr} item${pr>1?"s need":" needs"} a police report.</div>`:"")
+ +(ls?`<div class="alert">${ls} ${esc(lsdName())} item${ls>1?"s":""}${c.length?": approval from "+esc(c.join(", ")):""}.</div>`:"")
+ +(un?`<div class="alert info">👕 ${un} uniform-store item${un>1?"s go":" goes"} on a separate uniform order, not the warehouse reservation.</div>`:"")}
+function cartLine(l){
+ return `<div class="ci"><button class="th pimg" data-open="${esc(l.num)}" aria-label="${esc(lineName(l))}">${pic(l)}</button><div>
+  <div class="d">${esc(lineName(l))}</div><div class="s"><span class="mono">#${esc(l.num)}</span>${l.uom?" · "+esc(l.uom):l.inc?" · "+esc(l.inc):""}${l.gl?" · GL "+esc(l.gl):""}${l.cc?" · CC "+esc(l.cc):""}${l.restricted?" · Uniform store":""}</div>
+  <div class="r"><span class="ctl">${buyCtl(l)}</span></div>
+  <button class="link" data-rm="${esc(l.num)}">Remove</button></div></div>`}
 function renderCart(){const L=lines();
  $("#cFrom").innerHTML=FROM&&L.length?`<div class="alert info">Loaded from <b>${esc(FROM.name)}</b>${FROM.kind==="saved"&&FROM.repeat?" · "+esc(REPEAT[FROM.repeat]):""}</div>`:"";
  $("#cAlert").innerHTML=warnings(L);
- $("#cItems").innerHTML=L.length?L.map(l=>`<div class="ci"><button class="th pimg" data-open="${esc(l.num)}" aria-label="${esc(l.desc)}">${pic(l)}</button><div>
-  <div class="d">${esc(l.desc)}</div><div class="s"><span class="mono">#${esc(l.num)}</span>${l.inc?" · "+esc(l.inc):""}${l.price!=null?" · "+money(l.price)+" each":""}</div>
-  <div class="r"><span class="ctl">${buyCtl(l)}</span><b>${l.price!=null?money(l.price*l.qty):""}</b></div>
-  <button class="link" data-rm="${esc(l.num)}">Remove</button></div></div>`).join("")
+ const wh=L.filter(l=>!l.restricted),un=L.filter(l=>l.restricted);
+ $("#cItems").innerHTML=L.length?
+  (wh.length?`<div class="grphead">Warehouse reservation · Plant 1100</div>`+wh.map(cartLine).join(""):"")
+  +(un.length?`<div class="grphead">👕 Uniform store (separate order)</div>`+un.map(cartLine).join(""):"")
   :`<div class="empty">🛒<br>Your cart is empty.<br>Tap <b>Add to cart</b> on any item, or load a ready-made order.</div>`;
- const n=L.reduce((a,l)=>a+l.qty,0),np=L.filter(l=>l.price==null).length;
- $("#cCount").textContent=`${n} item${n===1?"":"s"}`;$("#cTotal").textContent=money(total(L));
- $("#cNoPrice").textContent=np?`${np} item${np>1?"s have":" has"} no price yet and ${np>1?"aren't":"isn't"} in the total.`:"";
+ const n=L.reduce((a,l)=>a+l.qty,0);
+ $("#cCount").textContent=`${n} item${n===1?"":"s"}`;
+ $("#cLines").textContent=L.length?`${L.length} line${L.length===1?"":"s"}`:"";
  $("#checkoutBtn").disabled=!L.length;$("#checkoutBtn").style.opacity=L.length?1:.5;
  if(!$("#svNext").value)$("#svNext").value=today();
 }
@@ -431,51 +481,82 @@ function loadItems(items,from){
  toast(missing?`${missing} item${missing>1?"s are":" is"} no longer in the catalog and ${missing>1?"were":"was"} left out`:`Added ${CART.length} items to your cart`)}
 
 /* ---------- product detail ---------- */
-function openDetail(num){const i=BY[num];if(!i)return;
- $("#dSec").textContent=i.section||"";
+function openDetail(num){const i0=BY[num];if(!i0)return;
+ const f=FAMS.find(x=>x.key===famKeyOf(i0))||{name:i0.desc,items:[i0],section:i0.section};
+ const i=i0;
+ $("#dSec").textContent=f.section||"";
+ const dupLabels={};f.items.forEach(x=>dupLabels[x.var]=(dupLabels[x.var]||0)+1);
+ const varChips=f.items.length>1?`<div class="hint" style="margin-top:12px"><b>Choose an option</b> (${f.items.length})</div>
+  <div class="variants">${f.items.map(x=>`<button class="vchip" data-variant="${esc(x.num)}" aria-pressed="${x.num===i.num}">${esc(x.var||x.desc)}${dupLabels[x.var]>1?` <small>#${esc(x.num)}</small>`:""}<small>${esc(x.uom||x.inc||"")}${qtyOf(x.num)?` · <span class="incart">${qtyOf(x.num)} in cart</span>`:""}</small></button>`).join("")}</div>`:"";
  $("#dBody").innerHTML=`<div class="detail"><div><div class="dimg">${pic(i)}</div>
-  <div class="wh-only" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-photo="${esc(num)}">📷 ${photoOf(i)?"Change photo":"Add photo"}</button>${photoOf(i)&&!(i.img&&!LOCALPH[num]&&!PUBPH[num])?`<button class="btn sm ghost" data-unphoto="${esc(num)}">Remove photo</button>`:""}</div></div>
-  <div><h3>${esc(i.desc)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${flags(i)}</div>
-  <div style="margin-top:12px">${i.price!=null?`<span class="price" style="font-size:34px">${money(i.price)}</span>`:`<span class="price na">Price set by warehouse</span>`}</div>
-  <div class="buy" id="dBuy" data-num="${esc(num)}">${buyCtl(i)}</div>
+  <div class="wh-only" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-photo="${esc(i.num)}">📷 ${photoOf(i)?"Change photo":"Add photo"}</button>${photoOf(i)&&!(i.img&&!LOCALPH[i.num]&&!PUBPH[i.num])?`<button class="btn sm ghost" data-unphoto="${esc(i.num)}">Remove photo</button>`:""}</div></div>
+  <div><h3>${esc(f.name)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${flags(i)}</div>
+  ${varChips}
+  <div class="buy" id="dBuy" data-num="${esc(i.num)}">${buyCtl(i)}</div>
   <dl class="kv"><dt>Material #</dt><dd><button class="copy" data-copy="${esc(i.num)}">${esc(i.num)}</button> <span class="hint">tap to copy</span></dd>
-  <dt>Order increment</dt><dd>${esc(i.inc)||"—"}</dd><dt>Category</dt><dd>${esc(i.section)||"—"}</dd><dt>Source</dt><dd>${esc(i.src)||"—"}</dd>${i.notes?`<dt>Notes</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
+  ${i.var?`<dt>Option</dt><dd>${esc(i.var)}</dd>`:""}
+  <dt>Unit</dt><dd>${esc(i.uom||i.inc)||"—"}</dd>
+  ${i.restricted?`<dt>Order from</dt><dd>Uniform store (separate from warehouse reservation)</dd>`:`<dt>GL account</dt><dd>${esc(i.gl)||"—"}</dd><dt>Cost center</dt><dd>${esc(i.cc)||"—"}</dd><dt>Plant</dt><dd>1100 · Central Stores</dd>`}
+  <dt>Category</dt><dd>${esc(i.section)||"—"}</dd>${i.notes?`<dt>Notes</dt><dd>${esc(i.notes)}</dd>`:""}</dl>
   ${i.police?'<div class="alert">⚠ A police report is required for this item.</div>':""}
   ${isLsd(i)&&(CFG.lsdContacts||[]).length?`<div class="alert">${esc(lsdName())} item: approval from ${esc(CFG.lsdContacts.join(", "))}.</div>`:""}</div></div>`;
  open("#detail")}
 
 /* ---------- checkout ---------- */
-function openCheckout(){const L=lines();if(!L.length)return;const w=load(LS.who,{});
+let coNo=null;
+function openCheckout(){const L=lines();if(!L.length)return;const w=load(LS.who,{});coNo=null;
  $("#coForm").hidden=false;$("#coDone").hidden=true;$("#coTitle").textContent="Checkout";
- $("#oStation").value=w.station||"";$("#oName").value=w.name||"";$("#oPhone").value=w.phone||"";
+ $("#oStation").value=w.station||"";$("#oName").value=w.name||"";$("#oPhone").value=w.phone||"";$("#oRecip").value=w.recipient||"";
  $("#coAlert").innerHTML=warnings(L);
- $("#coItems").innerHTML=L.map(l=>`<div class="sum"><span>${l.qty} × ${esc(l.desc)}</span><span>${l.price!=null?money(l.price*l.qty):""}</span></div>`).join("");
- $("#coTotal").textContent=money(total(L));
+ const wh=L.filter(l=>!l.restricted),un=L.filter(l=>l.restricted);
+ const sumLine=l=>`<div class="sum"><span>${l.qty} × ${esc(lineName(l))}</span><span class="mono">#${esc(l.num)}</span></div>`;
+ $("#coItems").innerHTML=(wh.length?`<div class="grphead">Warehouse reservation · Plant 1100 · Movement 201</div>`+wh.map(sumLine).join(""):"")
+  +(un.length?`<div class="grphead">👕 Uniform store (separate)</div>`+un.map(sumLine).join(""):"");
+ $("#coCount").textContent=`${L.reduce((a,l)=>a+l.qty,0)} items · ${L.length} lines`;
  const recurring=FROM&&FROM.kind==="saved"&&FROM.repeat;
  $("#coRepeat").checked=false;$("#coRepeat").disabled=!!recurring;$("#coRepeatBox").hidden=true;
  $("#coRepeat").parentElement.querySelector(".hint").textContent=recurring?`This is your recurring order “${FROM.name}”. Placing it moves it to its next date.`:"We'll remind you when it's due, with the cart already filled.";
  $("#coTo").textContent=CFG.warehouseEmail?`Placing the order opens an email to ${CFG.warehouseEmail}. Press Send in your email app.`:"Placing the order opens an email with the order filled in. Press Send in your email app.";
  open("#checkout")}
-function orderText(o){return [`${document.title.replace(/ — Warehouse$/,"")} — Order ${o.no}${o.fromName?" ("+o.fromName+")":""}`,`Station/unit: ${o.station}`,`Requested by: ${o.name}${o.phone?" ("+o.phone+")":""}`,`Date: ${o.date}`,o.needBy?`Needed by: ${niceDate(o.needBy)}`:"","",
- ...o.items.map(l=>`${l.qty} x ${l.num}  ${l.desc}${l.inc?"  ("+l.inc+")":""}${l.police?"  [POLICE REPORT]":""}${l.lsd?"  ["+lsdName()+"]":""}`),"",`Estimated total: ${money(o.total)}`,o.notes?`Notes: ${o.notes}`:""].filter((x,ix,a)=>x!==""||a[ix-1]!=="").join("\n").trim()}
+function buildOrder(){
+ const station=$("#oStation").value.trim(),name=$("#oName").value.trim();
+ const L=lines(),d=new Date();
+ return {id:uid(),no:coNo||(coNo="ST"+(station.replace(/\D/g,"")||"")+"-"+ymd(d).replace(/-/g,"").slice(2)+"-"+Math.random().toString(36).slice(2,5).toUpperCase()),
+  station,name,phone:$("#oPhone").value.trim(),recipient:$("#oRecip").value.trim(),
+  date:d.toLocaleDateString("en-US"),needBy:$("#oNeed").value,notes:$("#oNotes").value.trim(),fromName:FROM?FROM.name:"",
+  plant:"1100",movement:"201",
+  items:L.map(l=>({num:l.num,desc:lineName(l),inc:l.inc,uom:l.uom||"",gl:l.gl||"",cc:l.cc||"",restricted:!!l.restricted,police:!!l.police,lsd:isLsd(l),qty:l.qty}))}}
+function orderText(o){
+ const wh=o.items.filter(l=>!l.restricted),un=o.items.filter(l=>l.restricted);
+ const line=l=>`${l.num} | ${l.desc} | Qty ${l.qty} ${l.uom||""} | GL ${l.gl||"-"} | CC ${l.cc||"-"}${l.police?" | [POLICE REPORT]":""}${l.lsd?" | ["+lsdName()+"]":""}`;
+ return [`${document.title.replace(/ — (Warehouse|Admin)$/,"")} — Warehouse Order ${o.no}${o.fromName?" ("+o.fromName+")":""}`,
+  `Plant: 1100 (Central Stores)   Movement type: 201   Recipient (ship-to): ${o.recipient||"(not entered)"}`,
+  `Station/unit: ${o.station}`,`Requested by: ${o.name}${o.phone?" ("+o.phone+")":""}`,`Date: ${o.date}`,
+  o.needBy?`Needed by: ${niceDate(o.needBy)}`:"","",
+  ...(wh.length?["WAREHOUSE RESERVATION (ZIMC) — Material | Description | Qty | GL | Cost Center",...wh.map(line)] : []),
+  ...(un.length?["","UNIFORM STORE (separate order)",...un.map(l=>`${l.num} | ${l.desc} | Qty ${l.qty} ${l.uom||""}`)] : []),
+  "",o.notes?`Notes: ${o.notes}`:""].filter((x,ix,a)=>x!==""||a[ix-1]!=="").join("\n").trim()}
 const csvCell=v=>{v=String(v??"");return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
-function orderCsv(o){return [["Order",o.no],["Station",o.station],["Requested by",o.name],["Date",o.date],["Needed by",o.needBy||""],[],["Qty","Material #","Description","Order increment","Unit price","Line total","Police report",lsdName()],
- ...o.items.map(l=>[l.qty,l.num,l.desc,l.inc,l.price??"",l.price!=null?(l.price*l.qty).toFixed(2):"",l.police?"Yes":"",l.lsd?"Yes":""])].map(r=>r.map(csvCell).join(",")).join("\r\n")}
+function orderCsv(o){return [["Order",o.no],["Plant","1100"],["Movement type","201"],["Recipient (ship-to)",o.recipient||""],["Station",o.station],["Requested by",o.name],["Date",o.date],["Needed by",o.needBy||""],[],
+ ["Plant","Material","Description","UOM","Qty","GL Account","Cost Center","Recipient","Uniform store","Police report",lsdName()],
+ ...o.items.map(l=>["1100",l.num,l.desc,l.uom||"",l.qty,l.gl||"",l.cc||"",o.recipient||"",l.restricted?"Yes":"",l.police?"Yes":"",l.lsd?"Yes":""])].map(r=>r.map(csvCell).join(",")).join("\r\n")}
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function emailOrder(o){location.href="mailto:"+(CFG.warehouseEmail||"")+"?subject="+encodeURIComponent(`Supply order ${o.no} — ${o.station}`)+"&body="+encodeURIComponent(orderText(o))}
 function printOrder(o){
- $("#printout").innerHTML=`<h2>${esc(document.title.replace(/ — Warehouse$/,""))} — Order ${esc(o.no)}</h2><p>Station/unit: <b>${esc(o.station)}</b> &nbsp; Requested by: <b>${esc(o.name)}</b> &nbsp; Date: ${esc(o.date)}${o.needBy?" &nbsp; Needed by: "+esc(niceDate(o.needBy)):""}</p>
- <table><thead><tr><th>Qty</th><th>Material #</th><th>Description</th><th>Increment</th><th>Unit</th><th>Line</th><th>Flags</th><th>Filled</th></tr></thead><tbody>${o.items.map(l=>`<tr><td>${l.qty}</td><td>${esc(l.num)}</td><td>${esc(l.desc)}</td><td>${esc(l.inc)}</td><td>${money(l.price)}</td><td>${l.price!=null?money(l.price*l.qty):"—"}</td><td>${l.police?"Police report ":""}${l.lsd?esc(lsdName()):""}</td><td></td></tr>`).join("")}</tbody></table>
- <p><b>Estimated total: ${money(o.total)}</b></p>${o.notes?`<p>Notes: ${esc(o.notes)}</p>`:""}<p style="margin-top:40px">Approved by: ____________________ &nbsp; Date: __________</p>`;
+ const wh=o.items.filter(l=>!l.restricted),un=o.items.filter(l=>l.restricted);
+ const tbl=(rows,uni)=>`<table><thead><tr><th>Plant</th><th>Material</th><th>Description</th><th>UOM</th><th>Qty</th>${uni?"":"<th>GL Account</th><th>Cost Center</th>"}<th>Flags</th><th>Filled</th></tr></thead><tbody>${rows.map(l=>`<tr><td>1100</td><td>${esc(l.num)}</td><td>${esc(l.desc)}</td><td>${esc(l.uom||"")}</td><td>${l.qty}</td>${uni?"":`<td>${esc(l.gl||"")}</td><td>${esc(l.cc||"")}</td>`}<td>${l.police?"Police report ":""}${l.lsd?esc(lsdName()):""}</td><td></td></tr>`).join("")}</tbody></table>`;
+ $("#printout").innerHTML=`<h2>${esc(document.title.replace(/ — (Warehouse|Admin)$/,""))} — Warehouse Order ${esc(o.no)}</h2>
+ <p>Plant: <b>1100 (Central Stores)</b> &nbsp; Movement type: <b>201</b> &nbsp; Recipient (ship-to): <b>${esc(o.recipient||"____")}</b></p>
+ <p>Station/unit: <b>${esc(o.station)}</b> &nbsp; Requested by: <b>${esc(o.name)}</b>${o.phone?" &nbsp; Phone: "+esc(o.phone):""} &nbsp; Date: ${esc(o.date)}${o.needBy?" &nbsp; Needed by: "+esc(niceDate(o.needBy)):""}</p>
+ ${wh.length?`<h3>Warehouse reservation (ZIMC)</h3>${tbl(wh,false)}`:""}
+ ${un.length?`<h3>Uniform store (separate order)</h3>${tbl(un,true)}`:""}
+ ${o.notes?`<p>Notes: ${esc(o.notes)}</p>`:""}<p style="margin-top:40px">Approved by: ____________________ &nbsp; Date: __________ &nbsp;&nbsp; Reservation #: ____________________</p>`;
  window.print()}
 function placeOrder(){
  const station=$("#oStation").value.trim(),name=$("#oName").value.trim();
  if(!station||!name){toast("Fill in station and your name");(station?$("#oName"):$("#oStation")).focus();return}
- save(LS.who,{station,name,phone:$("#oPhone").value.trim()});
- const L=lines(),d=new Date();
- const o={id:uid(),no:"ST"+(station.replace(/\D/g,"")||"")+"-"+ymd(d).replace(/-/g,"").slice(2)+"-"+Math.random().toString(36).slice(2,5).toUpperCase(),
-  station,name,phone:$("#oPhone").value.trim(),date:d.toLocaleDateString("en-US"),needBy:$("#oNeed").value,notes:$("#oNotes").value.trim(),fromName:FROM?FROM.name:"",
-  items:L.map(l=>({num:l.num,desc:l.desc,inc:l.inc,price:l.price,police:!!l.police,lsd:isLsd(l),qty:l.qty})),total:total(L)};
+ save(LS.who,{station,name,phone:$("#oPhone").value.trim(),recipient:$("#oRecip").value.trim()});
+ const o=buildOrder();
  HIST.unshift(o);HIST=HIST.slice(0,100);save(LS.hist,HIST);
  let note="";
  if(FROM&&FROM.kind==="saved"){const s=SAVED.find(x=>x.id===FROM.id);if(s&&s.repeat&&isDue(s)){s.next=nextAfterToday(s.next,s.repeat);note=`Next “${s.name}” is due ${niceDate(s.next)}.`}}
@@ -487,7 +568,7 @@ function placeOrder(){
   <p class="hint">Your email app should be open with the order filled in. <b>Press Send</b> to get it to the warehouse.</p>${note?`<div class="alert ok">${esc(note)}</div>`:""}
   <p class="hint">Email didn't open? Use one of these:</p>
   <div class="row3"><button class="btn sm" data-hemail="${o.id}">Email again</button><button class="btn sm" data-hcopy="${o.id}">Copy text</button><button class="btn sm" data-hcsv="${o.id}">CSV</button></div>
-  <div style="margin-top:8px"><button class="btn sm ghost" data-hprint="${o.id}">Print</button></div>
+  <div style="margin-top:8px"><button class="btn sm ghost" data-hprint="${o.id}">Print form</button></div>
   <button class="btn gold big" data-close style="margin-top:18px">Keep shopping</button></div>`;
  emailOrder(o)}
 
@@ -502,7 +583,7 @@ function renderSaved(){
   <button class="link" data-sdel="${s.id}">Delete</button></div></div>`).join("")
   :`<div class="empty">No saved orders yet.<br>At checkout, tick <b>Make this a recurring order</b>, or open the cart and use <b>Save this cart for later</b>.</div>`;
  $("#histList").innerHTML=HIST.length?HIST.map(o=>`<div class="li"><div class="t">${esc(o.date)} · <span class="mono">${esc(o.no)}</span></div>
-  <div class="s">${esc(o.station)} · ${o.items.reduce((a,l)=>a+l.qty,0)} items · ${money(o.total)}${o.fromName?" · "+esc(o.fromName):""}</div>
+  <div class="s">${esc(o.station)} · ${o.items.reduce((a,l)=>a+l.qty,0)} items · ${o.items.length} lines${o.fromName?" · "+esc(o.fromName):""}</div>
   <div class="thumbs" style="margin-bottom:10px">${o.items.slice(0,6).map(x=>`<span class="th">${pic(BY[x.num]||x)}</span>`).join("")}</div>
   <div class="acts"><button class="btn red sm" data-hre="${o.id}">Order again</button><button class="btn ghost sm" data-hprint="${o.id}">Print</button><button class="btn ghost sm" data-hemail="${o.id}">Email again</button></div></div>`).join("")
   :`<div class="empty">No past orders on this device yet.</div>`}
@@ -514,9 +595,9 @@ function ordersTab(t){document.querySelectorAll("[data-tab]").forEach(b=>b.setAt
 
 /* ---------- ready-made orders (presets) ---------- */
 function renderPresets(){const P=CFG.presets||[];
- $("#presets").innerHTML=P.length?P.map(p=>{const its=p.items.filter(x=>BY[x.num]);const tot=its.reduce((a,x)=>a+(BY[x.num].price||0)*x.qty,0);
+ $("#presets").innerHTML=P.length?P.map(p=>{const its=p.items.filter(x=>BY[x.num]);
   return `<div class="preset"><div class="t">${esc(p.name)}</div><div class="thumbs">${its.slice(0,5).map(x=>`<span class="th">${pic(BY[x.num])}</span>`).join("")}</div>
-  <div class="s">${its.length} item${its.length===1?"":"s"}${tot?" · about "+money(tot):""}${p.note?" · "+esc(p.note):""}</div>
+  <div class="s">${its.length} item${its.length===1?"":"s"}${p.note?" · "+esc(p.note):""}</div>
   <div class="acts"><button class="btn gold sm" data-pload="${p.id}">Add all to cart</button>${WH?`<button class="link" data-pdel="${p.id}">Delete</button>`:""}</div></div>`}).join("")
   :`<div class="hint">No ready-made orders yet. Fill the cart, then use <b>Warehouse: save as a ready-made order</b>.</div>`}
 function savePresets(P){CFG.presets=P;const s=load(LS.cfg,{});s.presets=P;save(LS.cfg,s);render()}
@@ -547,27 +628,120 @@ function parseCSV(text){const rows=[];let r=[],f="",q=false;text=text.replace(/^
   else f+=c}
  if(f||r.length){r.push(f);rows.push(r)}
  return rows.filter(x=>x.some(v=>v.trim()))}
-const COLS={num:/^(material|mat|item|part|stock|sku)\s*(#|no\.?|num|number)?$/i,desc:/^(item\s*)?(description|desc|name)$/i,img:/photo|image|picture|img/i,inc:/increment|uom|unit of|pack/i,
- price:/price|cost/i,police:/police/i,section:/section|category|group/i,src:/source|catalog/i,notes:/note|comment/i};
+const COLS={num:/^(material|mat|item|part|stock|sku)\s*(#|no\.?|num|number)?$/i,desc:/^(item\s*)?(description|desc|name)$/i,img:/photo|image|picture|img/i,
+ inc:/increment|pack/i,uom:/^uom$|unit of measure/i,gl:/^gl|account/i,cc:/cost center/i,fam:/family/i,var:/variant|option/i,alias:/alias/i,
+ restricted:/restricted|uniform/i,price:/price/i,cost:/cost/i,police:/police/i,section:/section|category|group/i,src:/source|catalog/i,notes:/note|comment/i};
 function toItems(rows){if(!rows.length)throw new Error("The file is empty.");
  const head=rows[0].map(h=>h.trim()),map={},used=new Set();
  for(const k in COLS){const ix=head.findIndex((h,j)=>!used.has(j)&&COLS[k].test(h));if(ix>=0){map[k]=ix;used.add(ix)}}
  if(map.num==null||map.desc==null)throw new Error("Could not find the Material # and Description columns. Columns found: "+head.join(", "));
  const g=(r,k)=>map[k]==null?"":String(r[map[k]]??"").trim();
- const out=rows.slice(1).map(r=>{const p=g(r,"price").replace(/[$,\s]/g,""),im=g(r,"img");
-  return {num:g(r,"num"),desc:g(r,"desc"),inc:g(r,"inc"),price:p&&!isNaN(+p)?+p:null,police:/^(y|yes|true|x|1|required)$/i.test(g(r,"police")),
+ const numOrNull=v=>{v=v.replace(/[$,\s]/g,"");return v&&!isNaN(+v)?+v:null};
+ const yes=v=>/^(y|yes|true|x|1|required)$/i.test(v);
+ const out=rows.slice(1).map(r=>{const im=g(r,"img");
+  return {num:g(r,"num"),desc:g(r,"desc"),inc:g(r,"inc"),uom:g(r,"uom"),gl:g(r,"gl"),cc:g(r,"cc"),
+   fam:g(r,"fam"),var:g(r,"var"),alias:g(r,"alias"),restricted:yes(g(r,"restricted")),
+   price:numOrNull(g(r,"price")),cost:numOrNull(g(r,"cost")),police:yes(g(r,"police")),
    section:g(r,"section"),src:g(r,"src")||"Catalog",notes:g(r,"notes"),...(/^https:\/\//i.test(im)?{img:im}:{})}}).filter(i=>i.num&&i.desc);
  if(!out.length)throw new Error("No rows with both a Material # and a Description.");
  return out}
-let pending=null;
-function openSetup(){$("#sDept").value=CFG.deptName||"";$("#sEmail").value=CFG.warehouseEmail||"";$("#sContacts").value=(CFG.lsdContacts||[]).join(", ");$("#sFile").value="";$("#sMsg").innerHTML="";pending=null;
- const np=Object.keys(allPhotos()).length,nl=Object.keys(LOCALPH).length;$("#sPhInfo").textContent=`${np} item${np===1?" has":"s have"} a photo${nl?` (${nl} not published yet)`:""}.`;open("#setup")}
+let pending=null,pendingCfg=null;
+const adminCode=()=>load(LS.code,"1313");
+const admUnlocked=()=>sessionStorage.getItem("pss.admin")==="1";
+function persistCatalog(){return save(LS.cat,ITEMS.map(({hay,...i})=>i))}
+function openSetup(){
+ const un=admUnlocked();
+ $("#admLock").hidden=un;$("#admBody").hidden=!un;$("#admLockMsg").innerHTML="";$("#admCode").value="";
+ if(un){$("#sDept").value=CFG.deptName||"";$("#sEmail").value=CFG.warehouseEmail||"";
+  $("#sContacts").value=(CFG.lsdContacts||[]).join(", ");$("#sCode").value=adminCode();
+  $("#sFile").value="";$("#sMsg").innerHTML="";pending=null;pendingCfg=null;
+  const np=Object.keys(allPhotos()).length,nl=Object.keys(LOCALPH).length;
+  $("#sPhInfo").textContent=`${np} item${np===1?" has":"s have"} a photo${nl?` (${nl} not published yet)`:""}.`;
+  renderAdmin()}
+ open("#setup");if(!un)setTimeout(()=>$("#admCode").focus(),50)}
+$("#admUnlock").onclick=()=>{
+ if($("#admCode").value===adminCode()){sessionStorage.setItem("pss.admin","1");WH=true;document.body.classList.add("wh");prep();render();openSetup()}
+ else $("#admLockMsg").innerHTML='<div class="alert">Wrong passcode.</div>'};
+$("#admCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("#admUnlock").click()});
+function renderAdmin(){
+ $("#admCount").textContent=`${ITEMS.length} items · ${FAMS.length} products`;
+ const q=($("#admQ").value||"").toLowerCase();
+ const list=ITEMS.filter(i=>!q||i.hay.includes(q)).slice(0,60);
+ $("#admList").innerHTML=list.length?list.map(i=>`<div class="admrow"><div><div class="d">${esc(i.fam?i.fam+(i.var?" — "+i.var:""):i.desc)}</div>
+  <div class="s"><span class="mono">#${esc(i.num)}</span> · ${esc(i.section)}${i.gl?" · GL "+esc(i.gl):""}${i.cc?" · CC "+esc(i.cc):""}${i.restricted?" · Uniform store":""} · price ${i.price!=null?money(i.price):"—"} · cost ${i.cost!=null?money(i.cost):"—"}</div></div>
+  <button class="btn sm" data-admedit="${esc(i.num)}">Edit</button></div>`).join("")
+  :'<div class="empty">No items match.</div>';
+ if(q&&ITEMS.filter(i=>i.hay.includes(q)).length>60)$("#admList").innerHTML+='<p class="hint">Showing first 60. Keep typing to narrow it down.</p>'}
+$("#admQ").addEventListener("input",renderAdmin);
+let admEditing=null;
+function admForm(i,isNew){
+ admEditing=isNew?null:i.num;
+ const v=(k,d="")=>esc(i[k]??d);
+ const secOpts=SECTIONS.map(s=>`<option ${s===i.section?"selected":""}>${esc(s)}</option>`).join("");
+ $("#admEdit").innerHTML=`<div class="box" style="margin-top:16px"><b>${isNew?"New item":"Edit item"}</b>
+ <label class="field" style="margin-top:10px">Description<input id="aDesc" value="${v("desc")}"></label>
+ <div class="row2"><label class="field">Material #<input id="aNum" value="${v("num")}"></label>
+ <label class="field">Section<select id="aSec">${secOpts}</select></label></div>
+ <div class="row2"><label class="field">Family (blank = standalone)<input id="aFam" value="${v("fam")}"></label>
+ <label class="field">Variant / size label<input id="aVar" value="${v("var")}"></label></div>
+ <div class="row2"><label class="field">Unit (UOM)<input id="aUom" value="${v("uom")}" placeholder="EA, BX, CS, PR…"></label>
+ <label class="field">Order increment<input id="aInc" value="${v("inc")}"></label></div>
+ <div class="row2"><label class="field">GL account<input id="aGl" value="${v("gl")}"></label>
+ <label class="field">Cost center<input id="aCc" value="${v("cc")}"></label></div>
+ <div class="row2"><label class="field">Price (back end only)<input id="aPrice" type="number" step="0.01" min="0" value="${i.price??""}"></label>
+ <label class="field">Cost (back end only)<input id="aCost" type="number" step="0.01" min="0" value="${i.cost??""}"></label></div>
+ <label class="field">Search aliases<input id="aAlias" value="${v("alias")}"></label>
+ <label class="field">Notes<textarea id="aNotes" rows="2">${v("notes")}</textarea></label>
+ <div class="row2"><label class="field">Source<input id="aSrc" value="${v("src")}"></label>
+ <label class="field">Flags<span style="display:flex;gap:16px;font-weight:500;color:var(--ink)">
+  <label><input type="checkbox" id="aPolice" ${i.police?"checked":""}> Police report</label>
+  <label><input type="checkbox" id="aRestr" ${i.restricted?"checked":""}> Uniform store</label></span></label></div>
+ <div id="aMsg"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button class="btn red" id="aSave">Save item</button>
+  ${isNew?"":`<button class="btn ghost" id="aDup">Duplicate</button>
+  ${i.fam?`<button class="btn ghost" id="aRenameFam">Rename family (all options)</button>`:""}
+  <button class="btn ghost" id="aDel">Delete</button>`}
+  <button class="link" id="aCancel">Cancel</button></div></div>`;
+ $("#admEdit").scrollIntoView({behavior:"smooth",block:"start"});
+ $("#aCancel").onclick=()=>{$("#admEdit").innerHTML="";admEditing=null};
+ $("#aSave").onclick=()=>{
+  const num=$("#aNum").value.trim(),desc=$("#aDesc").value.trim();
+  if(!num||!desc){$("#aMsg").innerHTML='<div class="alert">Material # and description are required.</div>';return}
+  if(num!==admEditing&&BY[num]){$("#aMsg").innerHTML='<div class="alert">That material # already exists.</div>';return}
+  const numOrNull=id=>{const x=$(id).value.trim();return x===""?null:+x};
+  const item={num,desc,section:$("#aSec").value,fam:$("#aFam").value.trim(),var:$("#aVar").value.trim(),
+   uom:$("#aUom").value.trim(),inc:$("#aInc").value.trim(),gl:$("#aGl").value.trim(),cc:$("#aCc").value.trim(),
+   price:numOrNull("#aPrice"),cost:numOrNull("#aCost"),alias:$("#aAlias").value.trim(),
+   notes:$("#aNotes").value.trim(),src:$("#aSrc").value.trim(),police:$("#aPolice").checked,restricted:$("#aRestr").checked};
+  if(admEditing){const ix=ITEMS.findIndex(x=>x.num===admEditing);ITEMS[ix]={...ITEMS[ix],...item}}
+  else ITEMS.push(item);
+  if(!persistCatalog())return;
+  prep();render();renderAdmin();$("#admEdit").innerHTML="";admEditing=null;
+  toast("Saved. Publish catalog.js so every station sees it")};
+ const dup=$("#aDup");if(dup)dup.onclick=()=>admForm({...i,num:i.num+"-COPY"},true);
+ const del=$("#aDel");if(del)del.onclick=()=>{if(!confirm(`Delete ${i.desc} (#${i.num})?`))return;
+  ITEMS=ITEMS.filter(x=>x.num!==i.num);if(!persistCatalog())return;
+  prep();render();renderAdmin();$("#admEdit").innerHTML="";admEditing=null;toast("Deleted. Publish to update stations")};
+ const ren=$("#aRenameFam");if(ren)ren.onclick=()=>{
+  const nn=prompt("New family name for all options:",i.fam);if(!nn||!nn.trim())return;
+  ITEMS.forEach(x=>{if(x.fam===i.fam&&!!x.restricted===!!i.restricted)x.fam=nn.trim()});
+  if(!persistCatalog())return;prep();render();renderAdmin();$("#admEdit").innerHTML="";toast("Family renamed. Publish to update stations")}}
+$("#admAdd").onclick=()=>admForm({num:"",desc:"",section:SECTIONS[0]||"",src:"Warehouse Stock Catalog"},true);
 $("#sFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
- rd.onload=()=>{try{pending=toItems(parseCSV(rd.result));$("#sMsg").innerHTML=`<div class="alert ok">${pending.length} items ready. Press Save.</div>`}catch(err){pending=null;$("#sMsg").innerHTML=`<div class="alert">${esc(err.message)}</div>`}};rd.readAsText(f)};
+ rd.onload=()=>{try{const text=rd.result;
+   if(/window\.CATALOG\s*=/.test(text)){const w={};new Function("window",text)(w);
+    if(!Array.isArray(w.CATALOG)||!w.CATALOG.length)throw new Error("No catalog found in that file.");
+    pending=w.CATALOG;pendingCfg=w.CONFIG||null}
+   else{pending=toItems(parseCSV(text));pendingCfg=null}
+   $("#sMsg").innerHTML=`<div class="alert ok">${pending.length} items ready. Press Save settings.</div>`}
+  catch(err){pending=null;pendingCfg=null;$("#sMsg").innerHTML=`<div class="alert">${esc(err.message)}</div>`}};rd.readAsText(f)};
 $("#sSave").onclick=()=>{const cfg={deptName:$("#sDept").value.trim(),warehouseEmail:$("#sEmail").value.trim(),lsdContacts:$("#sContacts").value.split(",").map(s=>s.trim()).filter(Boolean)};
- if(pending){Object.assign(cfg,{subtitle:"",sections:[]});if(!save(LS.cat,pending))return;ITEMS=pending}
+ const code=$("#sCode").value.trim();if(code)save(LS.code,code);
+ if(pending){if(pendingCfg&&pendingCfg.sections)cfg.sections=pendingCfg.sections;
+  if(!save(LS.cat,pending))return;ITEMS=pending}
  const stored=Object.assign(load(LS.cfg,{}),cfg);save(LS.cfg,stored);CFG=Object.assign({},CFG,stored);
- st.sec=null;prep();render();renderDue();saveCart();closeAll();toast(pending?`Loaded ${ITEMS.length} items. Publish to send to stations`:"Saved. Publish to send to stations")};
+ st.sec=null;prep();render();renderDue();saveCart();renderAdmin();toast(pending?`Loaded ${ITEMS.length} items. Publish to send to stations`:"Saved. Publish to send to stations")};
 $("#sPub").onclick=()=>{const items=ITEMS.map(({hay,...i})=>i);download("catalog.js","// Department settings and catalog. The warehouse replaces this file to publish changes.\nwindow.CONFIG="+JSON.stringify(CFG,null,1)+";\nwindow.CATALOG="+JSON.stringify(items)+";\n","text/javascript");toast("Downloaded catalog.js")};
 $("#sPubPh").onclick=()=>{download("photos.js","// Item photos, by material #. The warehouse replaces this file to publish photos.\nwindow.PHOTOS="+JSON.stringify(allPhotos())+";\n","text/javascript");toast("Downloaded photos.js")};
 $("#sReset").onclick=()=>{if(!confirm("Undo all unpublished changes on this device (settings, catalog, photos, ready-made orders)?"))return;[LS.cat,LS.cfg,LS.photos].forEach(k=>localStorage.removeItem(k));location.reload()};
@@ -587,6 +761,9 @@ $("#ordersBtn").onclick=()=>{ordersTab("saved");open("#orders")};
 $("#setupBtn").onclick=openSetup;
 $("#checkoutBtn").onclick=openCheckout;
 $("#placeBtn").onclick=placeOrder;
+$("#coCopy").onclick=()=>copyText(orderText(buildOrder()),"Order copied");
+$("#coCsv").onclick=()=>{const o=buildOrder();download(`order-${o.no}.csv`,orderCsv(o),"text/csv")};
+$("#coPrint").onclick=()=>printOrder(buildOrder());
 $("#coRepeat").onchange=e=>{$("#coRepeatBox").hidden=!e.target.checked;if(e.target.checked&&!$("#coRName").value)$("#coRName").value=($("#oStation").value.trim()||"Station")+" restock"};
 $("#cClear").onclick=()=>{if(CART.length&&confirm("Empty your cart?")){CART=[];FROM=null;saveCart();render();renderCart()}};
 $("#scrim").onclick=closeTop;
@@ -601,10 +778,12 @@ $("#prSave").onclick=()=>{if(!CART.length)return;const name=$("#prName").value.t
  $("#prName").value="";$("#prNote").value="";$("#presetBox").open=false;toast("Saved. Publish catalog.js so stations see it")};
 document.addEventListener("input",e=>{const n=e.target.dataset.set;if(n!=null&&e.target.value!=="")setQty(n,parseInt(e.target.value)||0)});
 document.addEventListener("click",e=>{
- const b=e.target.closest("[data-close],[data-open],[data-inc],[data-dec],[data-rm],[data-copy],[data-sload],[data-sskip],[data-sdel],[data-pload],[data-pdel],[data-hre],[data-hprint],[data-hemail],[data-hcopy],[data-hcsv],[data-photo],[data-unphoto],#moreBtn");
+ const b=e.target.closest("[data-close],[data-open],[data-variant],[data-admedit],[data-inc],[data-dec],[data-rm],[data-copy],[data-sload],[data-sskip],[data-sdel],[data-pload],[data-pdel],[data-hre],[data-hprint],[data-hemail],[data-hcopy],[data-hcsv],[data-photo],[data-unphoto],#moreBtn");
  if(!b)return;const d=b.dataset,H=id=>HIST.find(o=>o.id===id);
  if(b.id==="moreBtn"){st.limit+=48;render();return}
  if("close" in d){closeTop();return}
+ if(d.variant){openDetail(d.variant);return}
+ if(d.admedit){const i=BY[d.admedit];if(i)admForm(i,false);return}
  if(d.open){openDetail(d.open);return}
  if(d.inc){const was=qtyOf(d.inc);setQty(d.inc,was+1);if(!was)toast("Added to cart");return}
  if(d.dec){setQty(d.dec,qtyOf(d.dec)-1);return}
@@ -627,6 +806,14 @@ document.addEventListener("change",e=>{const id=e.target.dataset.srep;if(!id)ret
  s.next=s.repeat?(s.next&&s.next>today()?s.next:step(today(),s.repeat)):"";save(LS.saved,SAVED);renderDue();toast(s.repeat?`Next due ${niceDate(s.next)}`:"No longer repeating")});
 
 prep();saveCart();render();renderDue();
+(function(){const q=params.get("q"),sec=params.get("sec"),openNum=params.get("open");
+ if(sec&&SECTIONS.includes(sec)){st.sec=sec;renderCats()}
+ if(q){st.q=q;$("#q").value=q}
+ if(q||sec)render();
+ if(openNum&&BY[openNum])openDetail(openNum);
+ else if(location.hash==="#cart")open("#cart");
+ else if(location.hash==="#orders"){ordersTab("saved");open("#orders")}
+ else if(location.hash==="#admin")openSetup()})();
 </script>
 </body>
 </html>
